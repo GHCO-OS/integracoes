@@ -12,6 +12,37 @@ Servidor MCP remoto e API para consultar, criar, atualizar e remover recursos Go
 - Para trocar a senha: derivar novo hash no formato `salt_hex:hash_hex` usando o texto UTF-8 de `salt_hex` como salt do PBKDF2 e salvar com `wrangler secret put MCP_LOGIN_PASSWORD_HASH`. Nao colocar valores no historico do Git.
 - Os mesmos 28 recursos de Google Ads, Merchant e Business Profile permanecem disponiveis, com as confirmacoes existentes para escrita/exclusao.
 
+## Search Console e Planejador (v0.6.0)
+
+Os endpoints `/mcp`, `/sse` e `/claude/mcp` publicam as mesmas 45 ferramentas: 28 anteriores, 8 do Planejador e 9 do Search Console. Atualize a lista de ferramentas no cliente depois do deploy.
+
+### Planejador de Palavras-chave
+
+- `keyword_generate_ideas`: sementes por palavras, URL, palavras + URL ou site inteiro; filtros de local, idioma, rede, adulto e periodo; paginacao.
+- `keyword_historical_metrics`: volume, sazonalidade, concorrencia e lances/CPC.
+- `keyword_forecast_metrics`: previsao por campanha inline (schema v24+), grupo, estrategia de lance e periodo futuro. Nao cria campanha ativa.
+- `keyword_ad_group_themes`: distribui termos em grupos existentes da conta.
+- `keyword_suggest_locations` e `keyword_list_languages`: parametros de segmentacao.
+- `keyword_list_plans` e `keyword_plan_mutate`: administracao de planos, campanhas planejadas, grupos e palavras positivas/negativas. Escrita/exclusao com as confirmacoes Ads existentes.
+- Valores de dinheiro das APIs Ads sao em micros; previsoes sao estimativas.
+
+O escopo OAuth Ads existente e suficiente, mas o nivel Explorer bloqueia os servicos de planejamento. Em teste real, ideias e volumes retornaram `DEVELOPER_TOKEN_NOT_APPROVED`, com a mensagem de restricao Explorer. Conforme a documentacao atual, o nivel e administrado no projeto Google Cloud; upgrade para Basic/Standard e verificacao de marca podem ser necessarios. Nao prometer funcionamento antes da aprovacao Google.
+
+### Search Console
+
+- Lista/consulta propriedades; consulta Search Analytics com filtros, dimensoes, paginacao e dados horarios; inspeciona URLs; lista/consulta/envia/remove sitemaps; adiciona/remove propriedades da conta.
+- Escopo completo: `https://www.googleapis.com/auth/webmasters`.
+- Secret dedicado `GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN`, sem substituir refresh tokens de Ads, Merchant ou Business Profile.
+- Ativar `searchconsole.googleapis.com` no projeto `meucuiabar` e conceder acesso as propriedades desejadas no Search Console.
+- `search_console_submit_sitemap` e adicao de propriedade exigem `CONFIRM_GOOGLE_SEARCH_CONSOLE_WRITE`; remocoes exigem `CONFIRM_GOOGLE_SEARCH_CONSOLE_DELETE`. `validateOnly=true` e o padrao de escrita.
+- A API nao oferece solicitacao geral de indexacao, teste de URL ao vivo, edicao do conteudo do site, controle de ranking ou garantia de retornar todas as linhas de desempenho.
+
+### Autorizar Search Console sem copiar secrets Google
+
+Defina `MCP_SETUP_PASSWORD` no ambiente local e execute `npm run oauth:search-console` na pasta deste servico. O helper autentica no MCP, recebe sessao PKCE de 30 minutos e abre um callback local em `127.0.0.1:8787`. O usuario autoriza a conta no Google pelo link exibido. A troca do codigo usa as credenciais ja existentes dentro do Worker. O helper envia o refresh token ao secret do Cloudflare via stdin, sem gravar arquivo e sem imprimir o valor.
+
+Rotas administrativas `POST /setup/search-console/start` e `/complete` exigem autenticacao MCP. A sessao assinada inclui estado, PKCE e vencimento; o escopo e o callback sao fixos. Tokens retornados pela conclusao sao destinados ao helper autenticado, nunca ao navegador.
+
 ## Link MCP
 
 Local:

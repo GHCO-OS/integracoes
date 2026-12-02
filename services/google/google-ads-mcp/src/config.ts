@@ -15,6 +15,7 @@ const envSchema = z.object({
   GOOGLE_MERCHANT_CLIENT_SECRET: z.string().optional(),
   GOOGLE_MERCHANT_ACCOUNT_ID: z.string().optional(),
   GOOGLE_BUSINESS_REFRESH_TOKEN: z.string().optional(),
+  GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN: z.string().optional(),
   PORT: z.coerce.number().int().positive().default(8788)
 });
 

@@ -5,6 +5,7 @@ import { GoogleAdsClient, normalizeCustomerId } from "./googleAdsClient.js";
 import { createGoogleAdsMcpServer } from "./mcpServer.js";
 import { MerchantClient } from "./merchantClient.js";
 import { BusinessProfileClient } from "./businessProfileClient.js";
+import { SearchConsoleClient } from "./searchConsoleClient.js";
 
 const googleAds = new GoogleAdsClient({
   apiVersion: config.GOOGLE_ADS_API_VERSION,
@@ -49,7 +50,7 @@ app.get("/sse", requireBearerToken, async (_req, res) => {
     localUrl: `http://localhost:${config.PORT}/sse`,
     publicUrl: "https://google-ads-mcp.cuiabar.com/sse",
     apiVersion: config.GOOGLE_ADS_API_VERSION
-  }, merchant, business).connect(transport);
+  }, merchant, business, new SearchConsoleClient({ clientId: config.GOOGLE_ADS_CLIENT_ID, clientSecret: config.GOOGLE_ADS_CLIENT_SECRET, refreshToken: config.GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN })).connect(transport);
 });
 
 app.post("/messages", requireBearerToken, async (req, res) => {

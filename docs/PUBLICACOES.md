@@ -137,3 +137,14 @@ O código migrado ainda precisa ser reconciliado com as versões ativas do Cloud
 - Teste em producao: senha errada rejeitada, senha correta autorizada, troca PKCE, renovacao de token, inicializacao MCP, 28 ferramentas e consulta real de contas Ads aprovados.
 - Nenhuma campanha ou recurso comercial alterado. Cadastro final na interface Claude depende do usuario.
 - Cloudflare Version ID: `d5b5d79c-30da-4435-b25a-be80faac265b`.
+
+## Search Console e Planejador adicionados ao MCP Google Ads em 2026-12-01
+
+- 45 ferramentas nos acessos GPT e Claude: 28 anteriores, 8 de planejamento de palavras-chave e 9 de Search Console.
+- Planejador: ideias por termos/URL/site, historico, previsoes, agrupamento em adGroups existentes, localidades, idiomas e administracao de planos nos servicos dedicados.
+- Search Console: desempenho, propriedades, sitemaps e inspecao de URL; mutacoes simulam por padrao e exigem confirmacao especifica.
+- Autorizacao Search Console preparada com escopo `webmasters`, PKCE, sessao assinada de 30 minutos, callback local e instalacao do secret `GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN` sem arquivo local.
+- 20 testes aprovados e typecheck aprovado; nenhum anuncio, plano ou sitemap real foi criado, editado ou excluido durante os testes.
+- Testes reais: localidades e listagem de planos aprovadas. Ideias e volumes recusados pelo Google com `DEVELOPER_TOKEN_NOT_APPROVED`: nivel Explorer nao permite planejamento, sendo necessario Basic ou Standard no projeto Google Cloud.
+- Search Console ainda aguarda consentimento Google; ativacao da API e leitura das propriedades ainda nao verificadas. Google Cloud exigiu confirmacao de identidade por chave de acesso.
+- Cloudflare Version ID: `03114ab2-7f99-4605-8b77-c2a690cfd5f4`.

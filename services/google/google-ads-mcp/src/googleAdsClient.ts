@@ -159,6 +159,20 @@ export class GoogleAdsClient {
     });
   }
 
+  async keywordPlanning(action: "generateKeywordIdeas" | "generateKeywordHistoricalMetrics" | "generateKeywordForecastMetrics" | "generateAdGroupThemes", body: Record<string, unknown>, customerId = this.config.customerId): Promise<unknown> {
+    if (!["generateKeywordIdeas", "generateKeywordHistoricalMetrics", "generateKeywordForecastMetrics", "generateAdGroupThemes"].includes(action)) throw new Error("Acao de planejamento invalida.");
+    return this.post(`customers/${normalizeCustomerId(customerId)}:${action}`, body);
+  }
+
+  async mutateKeywordPlan(resource: string, operations: MutateOperation[], validateOnly: boolean, customerId = this.config.customerId): Promise<unknown> {
+    if (!["keywordPlans", "keywordPlanCampaigns", "keywordPlanAdGroups", "keywordPlanAdGroupKeywords", "keywordPlanCampaignKeywords"].includes(resource)) throw new Error("Recurso de planejamento invalido.");
+    return this.post(`customers/${normalizeCustomerId(customerId)}/${resource}:mutate`, { operations, validateOnly });
+  }
+
+  async suggestGeoTargets(names: string[], countryCode: string, locale: string): Promise<unknown> {
+    return this.post("geoTargetConstants:suggest", { locationNames: { names }, countryCode, locale });
+  }
+
   private async post(path: string, body: unknown): Promise<unknown> {
     const accessToken = await this.getAccessToken();
     const response = await fetch(`https://googleads.googleapis.com/${this.config.apiVersion}/${path}`, {

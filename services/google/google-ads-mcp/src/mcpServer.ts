@@ -5,6 +5,8 @@ import { assertMutationConfirmed } from "./mutationGuard.js";
 import { customerMatchOperations } from "./customerMatch.js";
 import { MerchantClient } from "./merchantClient.js";
 import { BusinessProfileClient, type BusinessProfileService } from "./businessProfileClient.js";
+import { SearchConsoleClient } from "./searchConsoleClient.js";
+import { registerSeoTools } from "./seoTools.js";
 
 type McpMetadata = {
   localUrl?: string;
@@ -12,11 +14,13 @@ type McpMetadata = {
   apiVersion: string;
 };
 
-export function createGoogleAdsMcpServer(googleAds: GoogleAdsClient, metadata: McpMetadata, merchant?: MerchantClient, business?: BusinessProfileClient): McpServer {
+export function createGoogleAdsMcpServer(googleAds: GoogleAdsClient, metadata: McpMetadata, merchant?: MerchantClient, business?: BusinessProfileClient, searchConsole?: SearchConsoleClient): McpServer {
   const server = new McpServer({
     name: "ghco-google-ads",
-    version: "0.3.0"
+    version: "0.6.0"
   });
+
+  if (searchConsole) registerSeoTools(server, googleAds, searchConsole);
 
   server.registerTool(
     "get_accessible_customers",

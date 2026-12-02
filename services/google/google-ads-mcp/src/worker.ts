@@ -5,6 +5,8 @@ import { assertMutationConfirmed } from "./mutationGuard.js";
 import { MerchantClient } from "./merchantClient.js";
 import { BusinessProfileClient } from "./businessProfileClient.js";
 import { verifyLoginPassword } from "./loginPassword.js";
+import { SearchConsoleClient } from "./searchConsoleClient.js";
+import { searchConsoleSetup } from "./searchConsoleSetup.js";
 
 type Env = {
   GOOGLE_ADS_CLIENT_ID?: string;
@@ -22,6 +24,7 @@ type Env = {
   GOOGLE_MERCHANT_CLIENT_SECRET?: string;
   GOOGLE_MERCHANT_ACCOUNT_ID?: string;
   GOOGLE_BUSINESS_REFRESH_TOKEN?: string;
+  GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN?: string;
 };
 
 type OAuthPayload = {
@@ -58,6 +61,8 @@ export default {
         apiVersion: env.GOOGLE_ADS_API_VERSION ?? "v24",
         merchantConfigured: Boolean(env.GOOGLE_MERCHANT_REFRESH_TOKEN),
         businessProfileConfigured: Boolean(env.GOOGLE_BUSINESS_REFRESH_TOKEN),
+        searchConsoleConfigured: Boolean(env.GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN),
+        keywordPlannerToolsInstalled: true,
         commerceProbe,
         missingSecrets: missing
       });
@@ -117,6 +122,13 @@ export default {
       return json(openApiSchema(origin));
     }
 
+    if (["/setup/search-console/start", "/setup/search-console/complete"].includes(url.pathname) && request.method === "POST") {
+      const authError = await requireBearerToken(request, env);
+      if (authError) return authError;
+      if (!env.MCP_BEARER_TOKEN) return json({ error: "MCP auth obrigatorio para setup." }, 503);
+      return searchConsoleSetup(request, env);
+    }
+
     if (url.pathname.startsWith("/actions/")) {
       return handleActionRequest(request, env);
     }
@@ -155,7 +167,7 @@ export default {
     const server = createGoogleAdsMcpServer(googleAds, {
       publicUrl: "https://google-ads-mcp.cuiabar.com/sse",
       apiVersion: env.GOOGLE_ADS_API_VERSION ?? "v24"
-    }, merchant, business);
+    }, merchant, business, new SearchConsoleClient({ clientId: env.GOOGLE_ADS_CLIENT_ID!, clientSecret: env.GOOGLE_ADS_CLIENT_SECRET!, refreshToken: env.GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN }));
 
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
