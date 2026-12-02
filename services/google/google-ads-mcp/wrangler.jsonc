@@ -8,6 +8,9 @@
     "enabled": true,
     "head_sampling_rate": 1
   },
+  "ratelimits": [
+    { "name": "LOGIN_RATE_LIMITER", "namespace_id": "1121", "simple": { "limit": 10, "period": 60 } }
+  ],
   "routes": [
     {
       "pattern": "google-ads-mcp.cuiabar.com",

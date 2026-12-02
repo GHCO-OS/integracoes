@@ -4,6 +4,7 @@ import { createGoogleAdsMcpServer } from "./mcpServer.js";
 import { assertMutationConfirmed } from "./mutationGuard.js";
 import { MerchantClient } from "./merchantClient.js";
 import { BusinessProfileClient } from "./businessProfileClient.js";
+import { verifyLoginPassword } from "./loginPassword.js";
 
 type Env = {
   GOOGLE_ADS_CLIENT_ID?: string;
@@ -14,6 +15,8 @@ type Env = {
   GOOGLE_ADS_LOGIN_CUSTOMER_ID?: string;
   GOOGLE_ADS_API_VERSION?: string;
   MCP_BEARER_TOKEN?: string;
+  MCP_LOGIN_PASSWORD_HASH?: string;
+  LOGIN_RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   GOOGLE_MERCHANT_REFRESH_TOKEN?: string;
   GOOGLE_MERCHANT_CLIENT_ID?: string;
   GOOGLE_MERCHANT_CLIENT_SECRET?: string;
@@ -67,10 +70,11 @@ export default {
     if (
       url.pathname === "/.well-known/oauth-protected-resource" ||
       url.pathname === "/.well-known/oauth-protected-resource/sse" ||
-      url.pathname === "/.well-known/oauth-protected-resource/mcp"
+      url.pathname === "/.well-known/oauth-protected-resource/mcp" ||
+      url.pathname === "/.well-known/oauth-protected-resource/claude/mcp"
     ) {
       return json({
-        resource: origin,
+        resource: url.pathname.endsWith("/claude/mcp") ? `${origin}/claude/mcp` : origin,
         authorization_servers: [origin],
         scopes_supported: ["google_ads.read", "google_ads.write"],
         bearer_methods_supported: ["header"],
@@ -117,7 +121,7 @@ export default {
       return handleActionRequest(request, env);
     }
 
-    if (url.pathname !== "/sse" && url.pathname !== "/mcp") {
+    if (url.pathname !== "/sse" && url.pathname !== "/mcp" && url.pathname !== "/claude/mcp") {
       return json({ error: "Not found" }, 404);
     }
 
@@ -369,11 +373,11 @@ function authorizationPage(url: URL): Response {
 <body>
   <main>
     <h1>Autorizar Google Ads MCP</h1>
-    <p>Informe o token privado do MCP para liberar leitura e escrita controlada no Google Ads.</p>
+    <p>Informe sua senha de acesso para conectar o Claude ou ChatGPT ao Google Ads, Merchant Center e Perfil da Empresa. As alteracoes continuam sujeitas aos controles do conector.</p>
     <form method="post" action="/authorize">
       ${hiddenFields}
-      <label>Token MCP
-        <input name="mcp_token" type="password" autocomplete="off" required autofocus>
+      <label>Senha de acesso ou token MCP
+        <input name="mcp_token" type="password" autocomplete="current-password" maxlength="256" required autofocus>
       </label>
       <button type="submit">Autorizar</button>
     </form>
@@ -548,11 +552,17 @@ function openApiSchema(origin: string): Record<string, unknown> {
 }
 
 async function handleAuthorizePost(request: Request, env: Env): Promise<Response> {
+  if (env.LOGIN_RATE_LIMITER) {
+    const attempt = await env.LOGIN_RATE_LIMITER.limit({ key: request.headers.get("CF-Connecting-IP") ?? "unknown" });
+    if (!attempt.success) return new Response("Muitas tentativas. Aguarde um minuto.", { status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" } });
+  }
   const form = await request.formData();
   const mcpToken = String(form.get("mcp_token") ?? "");
 
-  if (!env.MCP_BEARER_TOKEN || mcpToken !== env.MCP_BEARER_TOKEN) {
-    return new Response("Token MCP invalido.", { status: 401, headers: { "content-type": "text/plain; charset=utf-8" } });
+  const tokenValid = Boolean(env.MCP_BEARER_TOKEN) && timingSafeEqual(mcpToken, env.MCP_BEARER_TOKEN ?? "");
+  const passwordValid = !tokenValid && await verifyLoginPassword(mcpToken, env.MCP_LOGIN_PASSWORD_HASH);
+  if (!env.MCP_BEARER_TOKEN || (!tokenValid && !passwordValid)) {
+    return new Response("Senha ou token MCP invalido.", { status: 401, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   }
 
   const redirectUri = String(form.get("redirect_uri") ?? "");
@@ -644,7 +654,7 @@ async function issueTokens(env: Env, scope = "google_ads.read google_ads.write")
 
 function unauthorized(request: Request): Response {
   const url = new URL(request.url);
-  const resourceMetadata = `${url.origin}/.well-known/oauth-protected-resource`;
+  const resourceMetadata = `${url.origin}/.well-known/oauth-protected-resource${url.pathname === "/claude/mcp" ? "/claude/mcp" : ""}`;
 
   return json({ error: "Bearer token invalido." }, 401, {
     "WWW-Authenticate": `Bearer resource_metadata="${resourceMetadata}", scope="google_ads.read google_ads.write"`

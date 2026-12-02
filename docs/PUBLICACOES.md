@@ -127,3 +127,13 @@ O código migrado ainda precisa ser reconciliado com as versões ativas do Cloud
 - 35 ferramentas publicadas; testes reais de escrita/leitura D1 e R2 aprovados.
 - Health final: D1, R2 e Basin alcançáveis, sem secrets ausentes.
 - Cloudflare Version ID: `b22075a8-41e1-44d0-9080-90ff9f5c1ebf`.
+
+## Acesso Claude ao Google Ads MCP em 2026-12-01
+
+- Novo endpoint Streamable HTTP: `https://google-ads-mcp.cuiabar.com/claude/mcp`.
+- Descoberta OAuth especifica do recurso, login por senha com hash PBKDF2 no secret `MCP_LOGIN_PASSWORD_HASH` e limite de 10 tentativas por minuto por IP.
+- Chave e endpoints anteriores preservados para o ChatGPT.
+- 16 testes locais aprovados; typecheck, simulacao de deploy e varredura de segredos aprovados.
+- Teste em producao: senha errada rejeitada, senha correta autorizada, troca PKCE, renovacao de token, inicializacao MCP, 28 ferramentas e consulta real de contas Ads aprovados.
+- Nenhuma campanha ou recurso comercial alterado. Cadastro final na interface Claude depende do usuario.
+- Cloudflare Version ID: `d5b5d79c-30da-4435-b25a-be80faac265b`.

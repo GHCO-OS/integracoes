@@ -2,6 +2,16 @@
 
 Servidor MCP remoto e API para consultar, criar, atualizar e remover recursos Google Ads com confirmação explícita.
 
+## Acesso pelo Claude
+
+- URL do conector personalizado: `https://google-ads-mcp.cuiabar.com/claude/mcp`.
+- Autenticacao OAuth com tela de senha; nao e necessario cadastrar credenciais Google no Claude.
+- A senha e conferida usando PBKDF2-SHA256 (100.000 iteracoes e salt aleatorio), armazenado no secret `MCP_LOGIN_PASSWORD_HASH`. Nunca versionar a senha ou o hash.
+- A chave `MCP_BEARER_TOKEN` continua assinando tokens e autenticando clientes existentes. Sua troca revoga as sessoes assinadas anteriormente.
+- `LOGIN_RATE_LIMITER` limita o formulario a 10 tentativas por minuto por IP.
+- Para trocar a senha: derivar novo hash no formato `salt_hex:hash_hex` usando o texto UTF-8 de `salt_hex` como salt do PBKDF2 e salvar com `wrangler secret put MCP_LOGIN_PASSWORD_HASH`. Nao colocar valores no historico do Git.
+- Os mesmos 28 recursos de Google Ads, Merchant e Business Profile permanecem disponiveis, com as confirmacoes existentes para escrita/exclusao.
+
 ## Link MCP
 
 Local:
