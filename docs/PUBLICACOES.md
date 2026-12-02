@@ -148,3 +148,13 @@ O código migrado ainda precisa ser reconciliado com as versões ativas do Cloud
 - Testes reais: localidades e listagem de planos aprovadas. Ideias e volumes recusados pelo Google com `DEVELOPER_TOKEN_NOT_APPROVED`: nivel Explorer nao permite planejamento, sendo necessario Basic ou Standard no projeto Google Cloud.
 - Search Console ainda aguarda consentimento Google; ativacao da API e leitura das propriedades ainda nao verificadas. Google Cloud exigiu confirmacao de identidade por chave de acesso.
 - Cloudflare Version ID: `03114ab2-7f99-4605-8b77-c2a690cfd5f4`.
+
+## Search Console autorizado e validado em 2026-12-02
+
+- Consentimento `webmasters` concluido apos autorizacao explicita do usuario para operar a tela Google.
+- Secret `GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN` instalado no Cloudflare pelo helper sem arquivo local e sem exposicao do valor.
+- Leitura real confirmou seis propriedades com permissao de proprietario.
+- Search Analytics testado pelo endpoint GPT `/sse`; listagem de sitemaps e inspecao URL testadas pelo endpoint Claude `/claude/mcp`, todas sem erro de API.
+- Nenhuma propriedade, sitemap ou anuncio alterado durante os testes.
+- Health confirma `searchConsoleConfigured=true`; nenhuma nova versao de codigo foi necessaria.
+- Planejador segue condicionado ao acesso Basic/Standard. O Google Cloud exige senha ou chave de acesso para confirmar identidade antes da solicitacao; a sessao gcloud tambem exige reautenticacao.
