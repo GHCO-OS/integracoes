@@ -25,35 +25,35 @@ export class MerchantClient {
     return this.request("GET", `/datasources/v1/accounts/${this.account(accountId)}/dataSources`, undefined, { pageSize, pageToken });
   }
 
-  async insertProduct(dataSource: string, productInput: Record<string, unknown>, accountId?: string): Promise<unknown> {
+  async insertProduct(dataSource: string, productInput: Record<string, unknown>, accountId?: string, validateOnly = false): Promise<unknown> {
     assertResource(dataSource, /^accounts\/\d+\/dataSources\/\d+$/, "dataSource");
-    return this.request("POST", `/products/v1/accounts/${this.account(accountId)}/productInputs:insert`, productInput, { dataSource });
+    return this.rawRequest("POST", `products/v1/accounts/${this.account(accountId)}/productInputs:insert`, { dataSource }, productInput, validateOnly);
   }
 
-  async patchProduct(name: string, productInput: Record<string, unknown>, updateMask: string, dataSource: string): Promise<unknown> {
+  async patchProduct(name: string, productInput: Record<string, unknown>, updateMask: string, dataSource: string, validateOnly = false): Promise<unknown> {
     assertResource(name, /^accounts\/\d+\/productInputs\/.+$/, "productInput name");
     assertResource(dataSource, /^accounts\/\d+\/dataSources\/\d+$/, "dataSource");
-    return this.request("PATCH", `/products/v1/${name}`, { ...productInput, name }, { updateMask, dataSource });
+    return this.rawRequest("PATCH", `products/v1/${name}`, { updateMask, dataSource }, { ...productInput, name }, validateOnly);
   }
 
-  async deleteProduct(name: string, dataSource: string): Promise<unknown> {
+  async deleteProduct(name: string, dataSource: string, validateOnly = false): Promise<unknown> {
     assertResource(name, /^accounts\/\d+\/productInputs\/.+$/, "productInput name");
     assertResource(dataSource, /^accounts\/\d+\/dataSources\/\d+$/, "dataSource");
-    return this.request("DELETE", `/products/v1/${name}`, undefined, { dataSource });
+    return this.rawRequest("DELETE", `products/v1/${name}`, { dataSource }, undefined, validateOnly);
   }
 
-  async createDataSource(dataSource: Record<string, unknown>, accountId?: string): Promise<unknown> {
-    return this.request("POST", `/datasources/v1/accounts/${this.account(accountId)}/dataSources`, dataSource);
+  async createDataSource(dataSource: Record<string, unknown>, accountId?: string, validateOnly = false): Promise<unknown> {
+    return this.rawRequest("POST", `datasources/v1/accounts/${this.account(accountId)}/dataSources`, {}, dataSource, validateOnly);
   }
 
-  async patchDataSource(name: string, dataSource: Record<string, unknown>, updateMask: string): Promise<unknown> {
+  async patchDataSource(name: string, dataSource: Record<string, unknown>, updateMask: string, validateOnly = false): Promise<unknown> {
     assertResource(name, /^accounts\/\d+\/dataSources\/\d+$/, "dataSource name");
-    return this.request("PATCH", `/datasources/v1/${name}`, { ...dataSource, name }, { updateMask });
+    return this.rawRequest("PATCH", `datasources/v1/${name}`, { updateMask }, { ...dataSource, name }, validateOnly);
   }
 
-  async deleteDataSource(name: string): Promise<unknown> {
+  async deleteDataSource(name: string, validateOnly = false): Promise<unknown> {
     assertResource(name, /^accounts\/\d+\/dataSources\/\d+$/, "dataSource name");
-    return this.request("DELETE", `/datasources/v1/${name}`);
+    return this.rawRequest("DELETE", `datasources/v1/${name}`, {}, undefined, validateOnly);
   }
 
   async searchReports(query: string, accountId?: string, pageSize = 100, pageToken?: string): Promise<unknown> {

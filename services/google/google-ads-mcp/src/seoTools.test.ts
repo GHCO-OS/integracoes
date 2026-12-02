@@ -53,7 +53,8 @@ test("Novas ferramentas sao iguais para GPT e Claude, com bloqueio de escrita", 
   }
   const gpt = await rpc("/mcp", "tools/list", {});
   const claude = await rpc("/claude/mcp", "tools/list", {});
-  assert.equal(gpt.result.tools.length, 45);
+  assert.equal(gpt.result.tools.length, 86);
+  assert.equal(new Set(gpt.result.tools.map((tool: { name: string }) => tool.name)).size, 86);
   assert.deepEqual(gpt.result.tools.map((tool: { name: string }) => tool.name), claude.result.tools.map((tool: { name: string }) => tool.name));
   const blocked = await rpc("/mcp", "tools/call", { name: "search_console_submit_sitemap", arguments: { siteUrl: "https://example.com/", feedPath: "https://example.com/sitemap.xml", validateOnly: false } });
   assert.equal(blocked.result.isError, true);

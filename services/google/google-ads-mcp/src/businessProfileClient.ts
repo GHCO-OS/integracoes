@@ -4,7 +4,9 @@ const BASE_URLS = {
   accounts: "https://mybusinessaccountmanagement.googleapis.com/v1",
   information: "https://mybusinessbusinessinformation.googleapis.com/v1",
   business: "https://mybusiness.googleapis.com/v4",
-  performance: "https://businessprofileperformance.googleapis.com/v1"
+  performance: "https://businessprofileperformance.googleapis.com/v1",
+  notifications: "https://mybusinessnotifications.googleapis.com/v1",
+  placeActions: "https://mybusinessplaceactions.googleapis.com/v1"
 } as const;
 
 export type BusinessProfileService = keyof typeof BASE_URLS;
@@ -47,14 +49,17 @@ export function assertAllowedPath(path: string): string {
   const allowed = [
     /^accounts(?:\/[^/?]+)?$/,
     /^accounts\/[^/?]+\/locations(?:\/[^/?]+)?(?::[A-Za-z]+)?$/,
-    /^accounts\/[^/?]+\/locations\/[^/?]+\/(?:reviews|localPosts|media|questions)(?::[A-Za-z]+)?(?:\/[^/?]+)?(?:\/reply|\/answers(?::[A-Za-z]+)?)?$/,
+    /^accounts\/[^/?]+\/locations\/[^/?]+\/(?:reviews|localPosts|media)(?::[A-Za-z]+)?(?:\/[^/?]+)?(?:\/reply)?$/,
+    /^accounts\/[^/?]+\/notificationSetting$/,
+    /^locations\/[^/?]+\/placeActionLinks(?:\/[^/?]+)?$/,
+    /^placeActionTypeMetadata$/,
     /^accounts\/[^/?]+\/locations\/[^/?]+\/foodMenus$/,
     /^(?:attributes|categories|chains|googleLocations)(?:\/[^/?]+)?(?::[A-Za-z]+)?$/,
     /^locations\/[^/?]+(?::[A-Za-z]+)?$/,
     /^locations\/[^/?]+\/(?:attributes|voiceOfMerchantState)(?::[A-Za-z]+)?$/,
     /^locations\/[^/?]+\/(?:searchkeywords\/impressions\/monthly|dailyMetricsTimeSeries)$/
   ];
-  if (!allowed.some((pattern) => pattern.test(clean)) || /(?:admins|invitations)/i.test(clean)) {
+  if (!allowed.some((pattern) => pattern.test(clean)) || clean.includes("..") || !/^[A-Za-z0-9_~:./-]+$/.test(clean) || /(?:admins|invitations)/i.test(clean)) {
     throw new Error("Caminho Business Profile fora da lista permitida.");
   }
   return clean;

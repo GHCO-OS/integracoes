@@ -3,7 +3,7 @@ type GoogleAdsConfig = {
   clientId: string;
   clientSecret: string;
   refreshToken: string;
-  developerToken: string;
+  developerToken?: string;
   customerId: string;
   loginCustomerId?: string;
 };
@@ -25,6 +25,8 @@ export type MutateOptions = {
   partialFailure?: boolean;
   validateOnly?: boolean;
   responseContentType?: "RESOURCE_NAME_ONLY" | "MUTABLE_RESOURCE";
+  /** Dedicated image upload permits Base64 expansion; normal mutations remain capped at 1 MB. */
+  imageUpload?: boolean;
 };
 
 export class GoogleAdsClient {
@@ -91,8 +93,9 @@ export class GoogleAdsClient {
       responseContentType: options.responseContentType ?? "RESOURCE_NAME_ONLY"
     };
     const serializedBody = JSON.stringify(body);
-    if (serializedBody.length > 1_000_000) {
-      throw new Error("Payload de mutate excede o limite local de 1 MB.");
+    const payloadLimit = options.imageUpload ? 7_100_000 : 1_000_000;
+    if (serializedBody.length > payloadLimit) {
+      throw new Error(`Payload de mutate excede o limite local de ${payloadLimit} bytes.`);
     }
 
     const response = await fetch(
@@ -173,6 +176,11 @@ export class GoogleAdsClient {
     return this.post("geoTargetConstants:suggest", { locationNames: { names }, countryCode, locale });
   }
 
+  async marketingAction(action: "recommendations:apply" | "recommendations:dismiss", body: Record<string, unknown>, customerId = this.config.customerId): Promise<unknown> {
+    if (!["recommendations:apply", "recommendations:dismiss"].includes(action)) throw new Error("Acao Ads invalida.");
+    return this.post(`customers/${normalizeCustomerId(customerId)}/${action}`, body);
+  }
+
   private async post(path: string, body: unknown): Promise<unknown> {
     const accessToken = await this.getAccessToken();
     const response = await fetch(`https://googleads.googleapis.com/${this.config.apiVersion}/${path}`, {
@@ -215,10 +223,9 @@ export class GoogleAdsClient {
   }
 
   private headers(accessToken: string): Record<string, string> {
-    const headers: Record<string, string> = {
-      authorization: `Bearer ${accessToken}`,
-      "developer-token": this.config.developerToken
-    };
+    const headers: Record<string, string> = { authorization: `Bearer ${accessToken}` };
+    // Legacy token is optional. Access levels are now managed in the Cloud project.
+    if (this.config.developerToken) headers["developer-token"] = this.config.developerToken;
 
     if (this.config.loginCustomerId) {
       headers["login-customer-id"] = normalizeCustomerId(this.config.loginCustomerId);

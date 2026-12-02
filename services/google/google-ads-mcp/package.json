@@ -1,6 +1,6 @@
 {
   "name": "@ghco/google-ads-mcp",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "Google Ads MCP and GPT Actions service with controlled read, create, update and remove capabilities.",
@@ -14,13 +14,14 @@
     "oauth:ads": "node scripts/google-ads-oauth-helper.mjs",
     "oauth:merchant": "node scripts/google-merchant-oauth-helper.mjs",
     "oauth:business": "node scripts/google-business-oauth-helper.mjs",
-    "oauth:search-console": "node scripts/google-search-console-oauth-helper.mjs"
+    "oauth:search-console": "node scripts/google-search-console-oauth-helper.mjs",
+    "oauth:marketing": "node scripts/google-search-console-oauth-helper.mjs marketing"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.29.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "dotenv": "17.2.3",
     "express": "5.2.1",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260829.1",

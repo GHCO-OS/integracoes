@@ -7,6 +7,8 @@ import { MerchantClient } from "./merchantClient.js";
 import { BusinessProfileClient, type BusinessProfileService } from "./businessProfileClient.js";
 import { SearchConsoleClient } from "./searchConsoleClient.js";
 import { registerSeoTools } from "./seoTools.js";
+import { MarketingClient } from "./marketingClient.js";
+import { registerMarketingTools } from "./marketingTools.js";
 
 type McpMetadata = {
   localUrl?: string;
@@ -14,13 +16,14 @@ type McpMetadata = {
   apiVersion: string;
 };
 
-export function createGoogleAdsMcpServer(googleAds: GoogleAdsClient, metadata: McpMetadata, merchant?: MerchantClient, business?: BusinessProfileClient, searchConsole?: SearchConsoleClient): McpServer {
+export function createGoogleAdsMcpServer(googleAds: GoogleAdsClient, metadata: McpMetadata, merchant?: MerchantClient, business?: BusinessProfileClient, searchConsole?: SearchConsoleClient, marketing = new MarketingClient({})): McpServer {
   const server = new McpServer({
     name: "ghco-google-ads",
-    version: "0.6.0"
+    version: "0.7.0"
   });
 
   if (searchConsole) registerSeoTools(server, googleAds, searchConsole);
+  registerMarketingTools(server, googleAds, marketing, merchant, business);
 
   server.registerTool(
     "get_accessible_customers",
@@ -348,35 +351,51 @@ export function createGoogleAdsMcpServer(googleAds: GoogleAdsClient, metadata: M
 
   server.registerTool("merchant_upsert_product", {
     title: "Inserir ou substituir produto Merchant",
-    description: "Insere um ProductInput em fonte API. Exige confirmacao de escrita.",
-    inputSchema: { merchantAccountId: z.string().optional(), dataSource: z.string(), productInput: z.record(z.string(), z.unknown()), confirmWrite: z.literal("CONFIRM_GOOGLE_MERCHANT_WRITE") }
-  }, async ({ merchantAccountId, dataSource, productInput }) => textResult(await requireMerchant(merchant).insertProduct(dataSource, productInput, merchantAccountId)));
+    description: "Insere um ProductInput em fonte API. Simulacao local por padrao; escrita real exige confirmacao.",
+    inputSchema: { merchantAccountId: z.string().optional(), dataSource: z.string(), productInput: z.record(z.string(), z.unknown()), validateOnly: z.boolean().default(true), confirmWrite: z.string().optional() }
+  }, async ({ merchantAccountId, dataSource, productInput, validateOnly, confirmWrite }) => {
+    merchantConfirmation(validateOnly, confirmWrite);
+    return textResult(await requireMerchant(merchant).insertProduct(dataSource, productInput, merchantAccountId, validateOnly));
+  });
 
   server.registerTool("merchant_patch_product", {
     title: "Atualizar produto Merchant",
-    description: "Atualiza campos selecionados de um ProductInput.",
-    inputSchema: { name: z.string(), dataSource: z.string(), updateMask: z.string().min(1), productInput: z.record(z.string(), z.unknown()), confirmWrite: z.literal("CONFIRM_GOOGLE_MERCHANT_WRITE") }
-  }, async ({ name, dataSource, updateMask, productInput }) => textResult(await requireMerchant(merchant).patchProduct(name, productInput, updateMask, dataSource)));
+    description: "Atualiza campos selecionados de um ProductInput. Simulacao local por padrao.",
+    inputSchema: { name: z.string(), dataSource: z.string(), updateMask: z.string().min(1), productInput: z.record(z.string(), z.unknown()), validateOnly: z.boolean().default(true), confirmWrite: z.string().optional() }
+  }, async ({ name, dataSource, updateMask, productInput, validateOnly, confirmWrite }) => {
+    merchantConfirmation(validateOnly, confirmWrite);
+    return textResult(await requireMerchant(merchant).patchProduct(name, productInput, updateMask, dataSource, validateOnly));
+  });
 
   server.registerTool("merchant_delete_product", {
     title: "Excluir produto Merchant",
-    description: "Exclui um ProductInput da fonte indicada.",
-    inputSchema: { name: z.string(), dataSource: z.string(), confirmWrite: z.literal("CONFIRM_GOOGLE_MERCHANT_DELETE") }
-  }, async ({ name, dataSource }) => textResult(await requireMerchant(merchant).deleteProduct(name, dataSource)));
+    description: "Exclui um ProductInput da fonte indicada. Simulacao local por padrao.",
+    inputSchema: { name: z.string(), dataSource: z.string(), validateOnly: z.boolean().default(true), confirmWrite: z.string().optional() }
+  }, async ({ name, dataSource, validateOnly, confirmWrite }) => {
+    merchantConfirmation(validateOnly, confirmWrite, true);
+    return textResult(await requireMerchant(merchant).deleteProduct(name, dataSource, validateOnly));
+  });
 
   server.registerTool("merchant_manage_data_source", {
     title: "Criar ou atualizar fonte Merchant",
-    description: "Cria ou atualiza uma fonte de dados. action=create ou patch.",
-    inputSchema: { action: z.enum(["create", "patch"]), merchantAccountId: z.string().optional(), name: z.string().optional(), updateMask: z.string().optional(), dataSource: z.record(z.string(), z.unknown()), confirmWrite: z.literal("CONFIRM_GOOGLE_MERCHANT_WRITE") }
-  }, async ({ action, merchantAccountId, name, updateMask, dataSource }) => textResult(action === "create"
-    ? await requireMerchant(merchant).createDataSource(dataSource, merchantAccountId)
-    : await requireMerchant(merchant).patchDataSource(name ?? "", dataSource, updateMask ?? "")));
+    description: "Cria ou atualiza uma fonte de dados. action=create ou patch. Simulacao local por padrao.",
+    inputSchema: { action: z.enum(["create", "patch"]), merchantAccountId: z.string().optional(), name: z.string().optional(), updateMask: z.string().optional(), dataSource: z.record(z.string(), z.unknown()), validateOnly: z.boolean().default(true), confirmWrite: z.string().optional() }
+  }, async ({ action, merchantAccountId, name, updateMask, dataSource, validateOnly, confirmWrite }) => {
+    merchantConfirmation(validateOnly, confirmWrite);
+    if (action === "patch" && !updateMask) throw new Error("updateMask obrigatorio para patch.");
+    return textResult(action === "create"
+      ? await requireMerchant(merchant).createDataSource(dataSource, merchantAccountId, validateOnly)
+      : await requireMerchant(merchant).patchDataSource(name ?? "", dataSource, updateMask!, validateOnly));
+  });
 
   server.registerTool("merchant_delete_data_source", {
     title: "Excluir fonte Merchant",
-    description: "Exclui uma fonte de dados e exige confirmacao destrutiva.",
-    inputSchema: { name: z.string(), confirmWrite: z.literal("CONFIRM_GOOGLE_MERCHANT_DELETE") }
-  }, async ({ name }) => textResult(await requireMerchant(merchant).deleteDataSource(name)));
+    description: "Exclui uma fonte de dados. Simulacao local por padrao; execucao exige confirmacao destrutiva.",
+    inputSchema: { name: z.string(), validateOnly: z.boolean().default(true), confirmWrite: z.string().optional() }
+  }, async ({ name, validateOnly, confirmWrite }) => {
+    merchantConfirmation(validateOnly, confirmWrite, true);
+    return textResult(await requireMerchant(merchant).deleteDataSource(name, validateOnly));
+  });
 
   server.registerTool("merchant_search_reports", {
     title: "Consultar relatorios Merchant",
@@ -424,9 +443,9 @@ export function createGoogleAdsMcpServer(googleAds: GoogleAdsClient, metadata: M
 
   server.registerTool("business_profile_request", {
     title: "Gerenciar Google Business Profile",
-    description: "Acesso controlado a contas, fichas, SEO local, horarios, categorias, posts, imagens, avaliacoes, perguntas e metricas. Administradores e convites ficam bloqueados.",
+    description: "Contas, fichas, horarios, categorias, posts, imagens, avaliacoes, metricas, notificacoes e links de reserva/pedido. Q&A e chat Google foram encerrados; nao estao disponiveis. Administradores e convites bloqueados.",
     inputSchema: {
-      service: z.enum(["accounts", "information", "business", "performance"]),
+      service: z.enum(["accounts", "information", "business", "performance", "notifications", "placeActions"]),
       method: z.enum(["GET", "POST", "PATCH", "PUT", "DELETE"]),
       path: z.string().min(1).max(500),
       query: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).default({}),
@@ -470,6 +489,11 @@ export function createGoogleAdsMcpServer(googleAds: GoogleAdsClient, metadata: M
   );
 
   return server;
+}
+
+function merchantConfirmation(validateOnly: boolean, phrase?: string, remove = false): void {
+  const expected = remove ? "CONFIRM_GOOGLE_MERCHANT_DELETE" : "CONFIRM_GOOGLE_MERCHANT_WRITE";
+  if (!validateOnly && phrase !== expected) throw new Error(`Operacao bloqueada. Use confirmWrite=${expected}.`);
 }
 
 function requireMerchant(merchant?: MerchantClient): MerchantClient {

@@ -158,3 +158,18 @@ O código migrado ainda precisa ser reconciliado com as versões ativas do Cloud
 - Nenhuma propriedade, sitemap ou anuncio alterado durante os testes.
 - Health confirma `searchConsoleConfigured=true`; nenhuma nova versao de codigo foi necessaria.
 - Planejador segue condicionado ao acesso Basic/Standard. O Google Cloud exige senha ou chave de acesso para confirmar identidade antes da solicitacao; a sessao gcloud tambem exige reautenticacao.
+
+## Google Marketing ampliado em 2026-12-02
+
+- Worker `google-ads-mcp` 0.7.0 publicado, preservando os endpoints GPT e Claude, autenticação e secrets anteriores.
+- 86 ferramentas verificadas em produção nos dois clientes (41 novas): criativos/políticas/recomendações Ads, diagnósticos e inteligência Merchant, avaliações/posts/mídia/desempenho Business, GA4, GTM, Data Manager, PageSpeed/CrUX, Places, YouTube e imagens Gemini.
+- Leituras reais aprovadas de Ads, Search Console, Merchant e Business Profile. Consultas reais de cardápio, avaliações, posts, fotos e desempenho local responderam sem erro.
+- GA4/GTM/Data Manager/YouTube autorizados após confirmação explícita do usuário na pergunta de consentimento. Secret `GOOGLE_MARKETING_REFRESH_TOKEN` instalado diretamente no Cloudflare pelo helper, sem arquivo local. Leituras GA4 (propriedades, metadados, relatório, tempo real) e GTM (contas/containers) aprovadas; YouTube Data, YouTube Analytics e Data Manager bloqueados por `SERVICE_DISABLED`. Cloud Console voltou a exigir chave de acesso pessoal para habilitar APIs.
+- PageSpeed alcançou a API Google, mas retornou `429 RESOURCE_EXHAUSTED` na quota compartilhada sem chave; chave restrita/quota própria continuam pendentes.
+- PageSpeed/CrUX/Places/Gemini exigem chave/quota/faturamento conforme serviço; Product Studio depende de elegibilidade. Não foram apresentados como operacionais sem teste real.
+- Merchant de produtos/fontes passou a ter simulação por padrão; escrita e exclusão reais exigem `validateOnly=false` e frase específica. Q&A Business descontinuado removido dos caminhos permitidos.
+- 33 testes automatizados, typecheck, deploy e varredura de segredos aprovados. Nenhum anúncio, produto, publicação ou cardápio real foi alterado durante os testes.
+- Primeiro deploy: `9bfedff7-5017-425d-bb5b-921893dc5785`; simulação Merchant dedicada: `c61e310e-7b52-4550-8fd2-9c07af4d7e83`. Deploy final com correção de compatibilidade fetch/redirect Cloudflare: `54833eff-372b-40f4-96e4-ac889b542a39`.
+- Continuidade: `docs/GOOGLE_MARKETING_PENDENCIAS.md`, com evidências, consentimento instalado e dependências externas.
+- Instalação limpa validada; SDK MCP 1.32.2, Zod 4.6.7 e correções transitivas aplicadas. Auditoria das dependências de produção: zero vulnerabilidades. Quatro avisos permanecem apenas na cadeia de desenvolvimento (esbuild/Wrangler/Miniflare/ws), registrados nas pendências.
+- Deploy final após atualização de dependências: `e49e2fb2-3d14-4d52-9765-349d9c13f358` (Wrangler 4.170.0). O secret de Marketing foi preservado.

@@ -6,6 +6,7 @@ import { createGoogleAdsMcpServer } from "./mcpServer.js";
 import { MerchantClient } from "./merchantClient.js";
 import { BusinessProfileClient } from "./businessProfileClient.js";
 import { SearchConsoleClient } from "./searchConsoleClient.js";
+import { MarketingClient } from "./marketingClient.js";
 
 const googleAds = new GoogleAdsClient({
   apiVersion: config.GOOGLE_ADS_API_VERSION,
@@ -25,7 +26,7 @@ const merchant = new MerchantClient({
 const business = new BusinessProfileClient({ clientId: config.GOOGLE_ADS_CLIENT_ID, clientSecret: config.GOOGLE_ADS_CLIENT_SECRET, refreshToken: config.GOOGLE_BUSINESS_REFRESH_TOKEN });
 
 const app = express();
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "8mb" }));
 
 const transports = new Map<string, SSEServerTransport>();
 
@@ -50,7 +51,7 @@ app.get("/sse", requireBearerToken, async (_req, res) => {
     localUrl: `http://localhost:${config.PORT}/sse`,
     publicUrl: "https://google-ads-mcp.cuiabar.com/sse",
     apiVersion: config.GOOGLE_ADS_API_VERSION
-  }, merchant, business, new SearchConsoleClient({ clientId: config.GOOGLE_ADS_CLIENT_ID, clientSecret: config.GOOGLE_ADS_CLIENT_SECRET, refreshToken: config.GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN })).connect(transport);
+  }, merchant, business, new SearchConsoleClient({ clientId: config.GOOGLE_ADS_CLIENT_ID, clientSecret: config.GOOGLE_ADS_CLIENT_SECRET, refreshToken: config.GOOGLE_SEARCH_CONSOLE_REFRESH_TOKEN }), new MarketingClient(config)).connect(transport);
 });
 
 app.post("/messages", requireBearerToken, async (req, res) => {

@@ -140,7 +140,7 @@ O projeto Google Cloud precisa das APIs Business Profile e do escopo `https://ww
 
 Cardápios usam `accounts/{accountId}/locations/{locationId}/foodMenus`. A ficha precisa retornar `canHaveFoodMenus=true`. Itens podem conter nome, preço/moeda, descrição, nutrição, porção, rendimento e `mediaKeys` de fotos previamente enviadas à ficha.
 
-A ferramenta cobre contas, fichas, categorias, descrição, horários, posts, mídia, avaliações, perguntas e métricas de pesquisa/performance. Alteração exige `CONFIRM_GOOGLE_BUSINESS_WRITE`; exclusão exige `CONFIRM_GOOGLE_BUSINESS_DELETE`. Gestão de administradores e convites é bloqueada.
+A ferramenta cobre contas, fichas, categorias, descrição, horários, posts, mídia, avaliações e métricas de pesquisa/performance. Perguntas/respostas (Q&A) e chat Google foram descontinuados e não são disponibilizados. Alteração exige `CONFIRM_GOOGLE_BUSINESS_WRITE`; exclusão exige `CONFIRM_GOOGLE_BUSINESS_DELETE`. Gestão de administradores e convites é bloqueada.
 
 ## Merchant Center
 
@@ -156,7 +156,7 @@ As operações genéricas de escrita usam `validateOnly=true` por padrão. Execu
 
 ## Customer Match, CRM e cargas grandes
 
-- O Customer Match usa `OfflineUserDataJob`: crie o job, envie lotes e depois execute o job.
+- O fluxo legado Customer Match usa `OfflineUserDataJob`: crie o job, envie lotes e depois execute o job. A disponibilidade para novos projetos foi restringida pelo Google; prefira as novas ferramentas Data Manager quando autorizado.
 - Cada chamada aceita ate 10.000 registros. Arquivos grandes devem ser lidos pelo CRM e enviados em chamadas sucessivas; o job pode acumular varios lotes.
 - Email e telefone sao normalizados e transformados em SHA-256 dentro do Worker; PII em claro nao e registrada.
 - Telefone deve usar E.164. Consentimento `adUserData` e `adPersonalization` e obrigatorio ao criar o job.
@@ -173,3 +173,33 @@ A ferramenta `mutate_google_ads` e o endpoint `POST /actions/mutate` usam `Googl
 - Qualquer operação contendo `remove` exige `confirmWrite=CONFIRM_GOOGLE_ADS_DELETE`.
 - Cada requisição aceita de 1 a 1000 operações e payload de até 1 MB.
 - `partialFailure` assume `false`.
+
+## Expansão Google Marketing — 0.7.0
+
+O mesmo servidor fornece 86 ferramentas MCP nos endpoints GPT `/sse` e Claude `/claude/mcp`. A lista MCP é a referência completa; o OpenAPI legado de Actions não representa todos os módulos novos.
+
+- Ads: biblioteca, desempenho e políticas de criativos; recomendações; experimentos; upload PNG/JPEG até 5 MiB e associação de assets. O limite geral de mutate permanece 1 MB.
+- Merchant: diagnósticos de conta/produto, resumo do catálogo, relatórios e notificações. Product Studio é preparado, mas exige elegibilidade/alpha Google.
+- Business Profile: ferramentas dedicadas de avaliações/respostas, posts, mídia e métricas locais; configuração Pub/Sub e place actions via ferramenta genérica. Configurar um tópico não implementa um consumidor de eventos.
+- GA4: contas/propriedades, relatórios, tempo real e metadados.
+- GTM: contas, containers, workspaces, tags, gatilhos, variáveis e versões. Publicação tem confirmação separada.
+- Data Manager: ingestão/remoção de audiência e eventos CRM; acompanhamento de processamento. O chamador deve fornecer consentimento e identificadores conforme schema oficial; não há sincronização CRM automática.
+- YouTube: canal, busca de vídeos próprios, metadados/agendamento, comentários/respostas e Analytics. Upload binário de vídeo ainda não foi implementado.
+- PageSpeed/CrUX, Places e geração/edição de imagens Gemini: wrappers preparados; chave, quota, faturamento e habilitação de APIs são exigidos conforme serviço. Não há promessa de posição exata no Google Maps.
+
+### Autorizar o pacote adicional
+
+Execute `npm run oauth:marketing` com `MCP_SETUP_PASSWORD` no ambiente do processo (não em arquivo). O helper abre um callback local em `127.0.0.1:8787`, solicita consentimento Google com PKCE e instala `GOOGLE_MARKETING_REFRESH_TOKEN` diretamente no Cloudflare. Não altera os refresh tokens independentes de Ads, Merchant, Business Profile ou Search Console. Sem novo consentimento, as ferramentas do pacote retornam erro de autorização pendente.
+
+Secrets opcionais (somente nomes, nunca valores):
+
+| Secret | Finalidade / origem | Rotação |
+| --- | --- | --- |
+| `GOOGLE_MARKETING_REFRESH_TOKEN` | Consentimento Google: GA4, GTM, Data Manager, YouTube | Reexecutar helper e revogar concessão antiga quando aplicável |
+| `GOOGLE_PUBLIC_API_KEY` | Google Cloud: PageSpeed/CrUX | Criar chave restrita às APIs, substituir secret e revogar anterior |
+| `GOOGLE_MAPS_API_KEY` | Google Cloud: Places com billing | Restringir às APIs necessárias, substituir e revogar anterior |
+| `GOOGLE_GENAI_API_KEY` | Google AI Studio/Cloud: imagem Gemini | Substituir por chave restrita e revogar anterior; controlar orçamento |
+
+Simulação local significa que nenhuma chamada de validação foi feita no Google. `validateOnly` de Ads mutate, planos e conversões utiliza validação Google; Data Manager só valida remotamente com `validateOnGoogle=true`. Execuções reais exigem as frases de confirmação indicadas em cada ferramenta. Nenhum teste de publicação real em ficha, produto ou anúncio deve ser executado apenas para verificar conectividade.
+
+Pendências e evidências operacionais: [Google Marketing](../../../docs/GOOGLE_MARKETING_PENDENCIAS.md).
