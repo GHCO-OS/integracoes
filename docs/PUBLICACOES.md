@@ -173,3 +173,11 @@ O código migrado ainda precisa ser reconciliado com as versões ativas do Cloud
 - Continuidade: `docs/GOOGLE_MARKETING_PENDENCIAS.md`, com evidências, consentimento instalado e dependências externas.
 - Instalação limpa validada; SDK MCP 1.32.2, Zod 4.6.7 e correções transitivas aplicadas. Auditoria das dependências de produção: zero vulnerabilidades. Quatro avisos permanecem apenas na cadeia de desenvolvimento (esbuild/Wrangler/Miniflare/ws), registrados nas pendências.
 - Deploy final após atualização de dependências: `e49e2fb2-3d14-4d52-9765-349d9c13f358` (Wrangler 4.170.0). O secret de Marketing foi preservado.
+
+## Google Cloud autenticado e requisitos de acesso conferidos em 2026-12-03
+
+- Sessão autenticada no projeto GHCO OS (`meucuiabar`) confirmada após o retorno do usuário. Analytics Admin e Google Ads API constam como ativadas.
+- Painel de acesso Ads confirmado em Exploração. O upgrade Basic exige verificação da marca cadastrada.
+- Cadastro OAuth CRM Cuiabar está Externo/Testando. Página inicial, política de privacidade e termos estão vazios; Publicar app está desativado até completar Branding.
+- Solicitadas confirmações específicas para termos/ativação das APIs pendentes, envio do pedido Basic e preparação/fornecimento das páginas do app. Nenhum termo foi aceito e nenhum público OAuth foi alterado durante a inspeção.
+- Typecheck e 33 testes executados novamente e aprovados. Sem alteração de código ou novo deploy nesta etapa de diagnóstico/configuração.

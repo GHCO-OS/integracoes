@@ -1,6 +1,6 @@
 # Google Marketing MCP — entrega e pendências
 
-Atualizado em 2026-12-02. Serviço `google-ads-mcp`, versão 0.7.0.
+Atualizado em 2026-12-03. Serviço `google-ads-mcp`, versão 0.7.0.
 
 ## Publicado e verificado
 
@@ -16,7 +16,13 @@ Atualizado em 2026-12-02. Serviço `google-ads-mcp`, versão 0.7.0.
 
 ## Próximo ponto de intervenção do usuário
 
-Confirmar sua identidade no **Google Cloud Console**, com sua chave de acesso/biometria ou senha Google. A tela foi deixada aberta na conta da operação. Isso permite continuar a habilitação das APIs e a solicitação do acesso de planejamento, sem compartilhar a senha pessoal no chat.
+Identidade Google Cloud confirmada em 2026-12-03. O projeto GHCO OS (`meucuiabar`) já está acessível; Analytics Admin e Google Ads aparecem como APIs ativadas.
+
+Foram solicitadas confirmações ao usuário para: (1) ativar YouTube Data/Analytics e Data Manager com seus termos; (2) enviar o pedido Basic usando a marca cadastrada; (3) fornecer as URLs legais existentes do app ou autorizar a preparação de páginas para revisão. Não aceitar termos, alterar o público OAuth ou publicar documentos legais sem a confirmação aplicável.
+
+O painel Ads continua em **Exploração**. O formulário Basic informa que a verificação de marca é pré-requisito. O Branding de **CRM Cuiabar** tem nome, e-mail de suporte e domínios, mas os campos página inicial, política de privacidade e termos estão vazios. A página Público está em **Externo / Testando**, com **Publicar app** desativado até concluir o Branding. Não foi alterada nenhuma dessas configurações durante a inspeção.
+
+Risco de continuidade: em Externo/Testando, refresh tokens com escopos de dados podem expirar em sete dias, salvo exceções/políticas administrativas aplicáveis. Concluir corretamente a publicação OAuth e reautorizar quando necessário é parte da estabilização; a autenticação atual não comprova longevidade do token. [Regras OAuth oficiais](https://developers.google.com/identity/protocols/oauth2).
 
 O pacote adicional **CRM Cuiabar** já foi autorizado após confirmação explícita do usuário. O secret `GOOGLE_MARKETING_REFRESH_TOKEN` foi instalado diretamente no Cloudflare. GA4 Admin/Data e Tag Manager responderam a leituras reais. YouTube Data, YouTube Analytics e Data Manager retornaram `SERVICE_DISABLED`, portanto consentimento não equivale a serviço já habilitado.
 
@@ -28,8 +34,9 @@ O novo token é independente e preserva Ads, Merchant, Business Profile e Search
 | --- | --- | --- | --- |
 | 1 | GA4/GTM | Conferir permissões específicas para mudanças reais | OAuth e leituras reais operacionais; sessões/tempo real GA4 e containers GTM testados |
 | 1 | YouTube / Data Manager | Habilitar `youtube.googleapis.com`, `youtubeanalytics.googleapis.com`, `datamanager.googleapis.com`; conferir permissões/eligibilidade nos ativos | As três APIs retornaram `403 SERVICE_DISABLED`; ingestão tentada somente com `validateOnly=true`, sem envio efetivo de clientes |
-| 1 | Planejador: ideias/volumes/previsões | Solicitar/obter Basic ou Standard para o projeto Cloud do OAuth Ads | Explorer retorna `DEVELOPER_TOKEN_NOT_APPROVED`; não é erro do MCP |
-| 1 | Configurações no Google Cloud | Confirmar identidade com senha/chave de acesso pessoal quando solicitado | Cloud Console e gcloud exigiram reautenticação; senha do MCP não substitui login Google |
+| 1 | Planejador: ideias/volumes/previsões | Completar Branding/publicação/verificação e solicitar Basic | Painel confirmado em Exploração; formulário Basic disponível, condicionado à marca |
+| 1 | Estabilizar OAuth | Página inicial e documentos reais do app; aprovação de publicação/verificação | Externo/Testando; campos legais vazios; Publicar app desativado |
+| Concluído | Identidade Google Cloud | Nenhuma intervenção pessoal adicional identificada nesta inspeção | Sessão autenticada confirmada em 2026-12-03; gcloud não foi reautenticado |
 | 2 | PageSpeed/CrUX | Chave restrita `GOOGLE_PUBLIC_API_KEY`, APIs e quota | PageSpeed testado: `429 RESOURCE_EXHAUSTED` sem chave; CrUX exige chave |
 | 2 | Places/Maps | Places API, faturamento e chave restrita `GOOGLE_MAPS_API_KEY` | Wrapper pronto, sem requisições faturadas executadas |
 | 2 | Imagens Gemini | Escolher modelo habilitado, orçamento e configurar `GOOGLE_GENAI_API_KEY` | Wrapper com retorno de imagem nativa e simulação; nenhuma geração cobrada executada |
