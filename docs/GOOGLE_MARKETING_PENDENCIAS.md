@@ -18,13 +18,17 @@ Atualizado em 2026-12-03. Serviço `google-ads-mcp`, versão 0.7.0.
 
 Identidade Google Cloud confirmada em 2026-12-03. O projeto GHCO OS (`meucuiabar`) já está acessível; Analytics Admin e Google Ads aparecem como APIs ativadas.
 
-Foram solicitadas confirmações ao usuário para: (1) ativar YouTube Data/Analytics e Data Manager com seus termos; (2) enviar o pedido Basic usando a marca cadastrada; (3) fornecer as URLs legais existentes do app ou autorizar a preparação de páginas para revisão. Não aceitar termos, alterar o público OAuth ou publicar documentos legais sem a confirmação aplicável.
+O usuário autorizou expressamente: (1) ativar YouTube Data/Analytics e Data Manager com seus termos; (2) enviar o pedido Basic; (3) preparar as páginas para aprovação. As três APIs foram ativadas em 2026-12-03. YouTube Data e Analytics responderam pelo MCP; Data Manager recebeu uma validação remota `validateOnly=true` e respondeu `400 INVALID_ARGUMENT` porque o lote propositalmente vazio não continha `audience_members`. Não houve ingestão de clientes.
+
+O pedido Basic foi enviado, entrou em análise e depois foi **não aprovado**. O e-mail oficial Google Ads, recebido em 2026-12-03 com assunto “Update on your Google Ads API Basic Access request for project 649268689379”, confirmou o motivo: a verificação de marca OAuth ainda não foi concluída. Não reenviar antes de corrigir esse requisito. O acesso Exploração existente foi preservado.
+
+Página inicial, privacidade e termos foram preparados localmente em `docs/google-oauth-drafts/`, com prévia e notas de revisão. Como o repositório é público, os arquivos ficaram excluídos do Git localmente e não acompanham este commit. Não foram publicados, cadastrados no OAuth nem convertidos em políticas vigentes. O usuário autorizou preparar, não publicar. Nesta máquina, ver checklist `docs/google-oauth-drafts/REVISAO.md`.
 
 O painel Ads continua em **Exploração**. O formulário Basic informa que a verificação de marca é pré-requisito. O Branding de **CRM Cuiabar** tem nome, e-mail de suporte e domínios, mas os campos página inicial, política de privacidade e termos estão vazios. A página Público está em **Externo / Testando**, com **Publicar app** desativado até concluir o Branding. Não foi alterada nenhuma dessas configurações durante a inspeção.
 
 Risco de continuidade: em Externo/Testando, refresh tokens com escopos de dados podem expirar em sete dias, salvo exceções/políticas administrativas aplicáveis. Concluir corretamente a publicação OAuth e reautorizar quando necessário é parte da estabilização; a autenticação atual não comprova longevidade do token. [Regras OAuth oficiais](https://developers.google.com/identity/protocols/oauth2).
 
-O pacote adicional **CRM Cuiabar** já foi autorizado após confirmação explícita do usuário. O secret `GOOGLE_MARKETING_REFRESH_TOKEN` foi instalado diretamente no Cloudflare. GA4 Admin/Data e Tag Manager responderam a leituras reais. YouTube Data, YouTube Analytics e Data Manager retornaram `SERVICE_DISABLED`, portanto consentimento não equivale a serviço já habilitado.
+O pacote adicional **CRM Cuiabar** foi autorizado após confirmação explícita do usuário. O secret `GOOGLE_MARKETING_REFRESH_TOKEN` foi instalado diretamente no Cloudflare. GA4 Admin/Data, Tag Manager, YouTube Data e YouTube Analytics responderam a leituras reais. O antigo `SERVICE_DISABLED` foi resolvido nas três APIs adicionais. Data Manager ainda precisa de carga válida homologada, com destino real e consentimentos adequados.
 
 O novo token é independente e preserva Ads, Merchant, Business Profile e Search Console. Para renovar/reautorizar, executar `npm run oauth:marketing` no serviço, com `MCP_SETUP_PASSWORD` apenas no ambiente do processo. O helper usa PKCE, callback local de 30 minutos e envia o refresh token ao Cloudflare, sem arquivo de credencial.
 
@@ -33,9 +37,10 @@ O novo token é independente e preserva Ads, Merchant, Business Profile e Search
 | Prioridade | Recurso | O que falta | Situação atual |
 | --- | --- | --- | --- |
 | 1 | GA4/GTM | Conferir permissões específicas para mudanças reais | OAuth e leituras reais operacionais; sessões/tempo real GA4 e containers GTM testados |
-| 1 | YouTube / Data Manager | Habilitar `youtube.googleapis.com`, `youtubeanalytics.googleapis.com`, `datamanager.googleapis.com`; conferir permissões/eligibilidade nos ativos | As três APIs retornaram `403 SERVICE_DISABLED`; ingestão tentada somente com `validateOnly=true`, sem envio efetivo de clientes |
-| 1 | Planejador: ideias/volumes/previsões | Completar Branding/publicação/verificação e solicitar Basic | Painel confirmado em Exploração; formulário Basic disponível, condicionado à marca |
-| 1 | Estabilizar OAuth | Página inicial e documentos reais do app; aprovação de publicação/verificação | Externo/Testando; campos legais vazios; Publicar app desativado |
+| Concluído | YouTube Data/Analytics | Nenhuma ativação pendente; verificar permissões para cada ação real | Duas APIs ativadas, canal e relatório Analytics consultados com sucesso |
+| 1 | Data Manager | Homologar carga válida e elegibilidade com destino e consentimentos reais | API ativada; autenticação/validação remota alcançadas; lote vazio rejeitado corretamente, sem ingestão |
+| 1 | Planejador: ideias/volumes/previsões | Completar verificação da marca e solicitar Basic novamente | Pedido enviado e negado por falta de verificação de marca, confirmado no e-mail Google |
+| 1 | Estabilizar OAuth | Aprovar e publicar páginas reais; concluir Branding e verificação mediante autorização | Rascunhos locais prontos; Externo/Testando e público OAuth preservados |
 | Concluído | Identidade Google Cloud | Nenhuma intervenção pessoal adicional identificada nesta inspeção | Sessão autenticada confirmada em 2026-12-03; gcloud não foi reautenticado |
 | 2 | PageSpeed/CrUX | Chave restrita `GOOGLE_PUBLIC_API_KEY`, APIs e quota | PageSpeed testado: `429 RESOURCE_EXHAUSTED` sem chave; CrUX exige chave |
 | 2 | Places/Maps | Places API, faturamento e chave restrita `GOOGLE_MAPS_API_KEY` | Wrapper pronto, sem requisições faturadas executadas |

@@ -181,3 +181,12 @@ O código migrado ainda precisa ser reconciliado com as versões ativas do Cloud
 - Cadastro OAuth CRM Cuiabar está Externo/Testando. Página inicial, política de privacidade e termos estão vazios; Publicar app está desativado até completar Branding.
 - Solicitadas confirmações específicas para termos/ativação das APIs pendentes, envio do pedido Basic e preparação/fornecimento das páginas do app. Nenhum termo foi aceito e nenhum público OAuth foi alterado durante a inspeção.
 - Typecheck e 33 testes executados novamente e aprovados. Sem alteração de código ou novo deploy nesta etapa de diagnóstico/configuração.
+
+## APIs adicionais ativadas e pedido Basic enviado em 2026-12-03
+
+- Após autorização específica do usuário, ativadas `youtube.googleapis.com`, `youtubeanalytics.googleapis.com` e `datamanager.googleapis.com` no projeto GHCO OS (`meucuiabar`), com status Ativado confirmado no Console.
+- Testes de produção: 86 ferramentas iguais para GPT e Claude, todas as leituras anteriores preservadas; YouTube canal e Analytics responderam sem erro.
+- Data Manager passou a responder à validação remota. O lote vazio de teste, com `validateOnly=true`, foi recusado com `400 INVALID_ARGUMENT` por campo obrigatório ausente. Isso comprova acesso à validação, não uma carga válida ou ingestão de dados. Nenhum cliente foi enviado.
+- Pedido Basic enviado e recebido para análise. Resultado posterior: não aprovado. E-mail oficial Google Ads confirmou falta de verificação da marca OAuth; acesso Exploração permanece em vigor.
+- Preparadas página inicial, política de privacidade e termos em `docs/google-oauth-drafts/`, somente para revisão local, sem publicação. Incluídas notas sobre identidade do operador, logs, exclusão, clientes de IA e escopos mínimos. URLs propostas ainda não foram criadas nem cadastradas no Google.
+- Sem novo deploy Worker: as ativações no Google passaram a funcionar com o código 0.7.0 já publicado. Nenhum token ou senha salvo nos rascunhos ou na documentação.
